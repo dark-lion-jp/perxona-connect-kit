@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pitchmate | the AI that presents your product</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <!-- An interactive product introduction AI that pitches itself. Built on the Perxona
+       Connect Kit by scaffolding from demos/embed/ (see AGENTS.md).
+       app.js drives the look through three attributes on <body>; style.css
+       reads them and nothing else. See DESIGN.md for the full contract.
+         data-state: loading | ready | idle | speaking | listening | thinking | failed
+         data-mode:  slides | qa
+         data-lang:  en | ja | zh  (the language of the next question) -->
+  <body data-state="loading" data-mode="slides" data-lang="en">
+    <header class="topbar">
+      <span class="logo">◆ Pitchmate</span>
+      <span class="tagline">The AI that presents your product</span>
+      <span id="slide-count" class="slide-count" aria-label="Slide number"></span>
+      <!-- Operator aid: elapsed time since Start. app.js sets data-warn="soon"
+           at 2:30 and "over" at 3:00. -->
+      <span id="timer" class="timer" role="timer" aria-label="Elapsed time"
+        >0:00</span
+      >
+    </header>
+
+    <main class="layout">
+      <!-- ── The avatar ───────────────────────────────────────────────── -->
+      <section class="stage-col" aria-label="Presenter">
+        <div id="stage" class="stage">
+          <sv-presenter></sv-presenter>
+          <!-- Hidden on PRESENTER_STATUS: Ready. Toggled with [hidden], not
+               removed, so a re-initialize can show it again. -->
+          <div id="stage-loading" class="stage-loading" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <!-- Shown when start() rejects or the stage fails. Fixed and
+               non-technical; the reason goes to console.error only. The
+               slides still advance by hand, so a human can finish the pitch. -->
+          <div id="stage-failure" class="stage-error" hidden>
+            <p id="stage-error"></p>
+            <a class="btn" href="">Try again</a>
+          </div>
+          <!-- Shown on Ready. Its click (or Enter) is the user gesture that
+               unlocks audio, then slide 1 is spoken. -->
+          <button id="start-btn" class="start-btn" type="button" hidden>
+            Start <kbd>Enter</kbd>
+          </button>
+          <p id="status" class="status" role="status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-text">Loading</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- ── Slide and Q&A ────────────────────────────────────────────── -->
+      <section class="content">
+        <article
+          id="slide"
+          class="slide"
+          aria-roledescription="slide"
+          aria-labelledby="slide-headline"
+        >
+          <div class="slide-progress" aria-hidden="true">
+            <div id="slide-progress"></div>
+          </div>
+          <!-- Placeholder copy until deck.json loads. -->
+          <h1 id="slide-headline">Pitchmate</h1>
+          <p id="slide-body">The AI that presents your product.</p>
+          <!-- What the avatar is saying now (PLAYING_SPEECH_TEXT), or the
+               whole script when the voice fails. Hidden from assistive
+               tech: it repeats the audio. -->
+          <p id="caption" class="caption" aria-hidden="true"></p>
+        </article>
+
+        <section id="qa" class="qa" aria-labelledby="qa-title">
+          <h2 id="qa-title" class="panel-title">Questions and answers</h2>
+          <!-- app.js appends:
+                 <li class="turn turn--q" lang="ja">…question…</li>
+                 <li class="turn turn--a" lang="ja" data-answered="true|false">…answer…</li>
+                 <li class="turn turn--error">…fixed fallback line…</li> -->
+          <ul id="qa-log" class="qa-log" aria-live="polite"></ul>
+          <!-- Live speech-recognition text while the key is held. -->
+          <p id="interim" class="interim" aria-hidden="true"></p>
+        </section>
+      </section>
+
+      <!-- ── Question insights: the log, always on screen ─────────────── -->
+      <aside id="insights" class="insights" aria-labelledby="insights-title">
+        <h2 id="insights-title" class="panel-title">Question insights</h2>
+        <dl class="stats">
+          <div class="stat">
+            <dt>Asked</dt>
+            <dd id="stat-total">0</dd>
+          </div>
+          <div class="stat stat--warn">
+            <dt>Unanswered</dt>
+            <dd id="stat-unanswered">0</dd>
+          </div>
+        </dl>
+        <p id="stat-langs" class="stat-langs">EN 0 · JA 0 · ZH 0</p>
+        <!-- Newest first. app.js appends:
+               <li class="insight" lang="ja" data-answered="true|false">
+                 <span class="insight-lang">JA</span>…question…
+               </li>
+             and may add class "is-new" to the entry just logged. -->
+        <ul id="insight-list" class="insight-list"></ul>
+        <button id="clear-log-btn" class="link-btn" type="button">
+          Clear log
+        </button>
+      </aside>
+    </main>
+
+    <!-- ── Operator controls. Every button has a key; see DESIGN.md. ──── -->
+    <footer class="controls">
+      <div class="group" role="group" aria-label="Slides">
+        <button id="prev-btn" class="btn" type="button" aria-keyshortcuts="ArrowLeft PageUp">
+          <kbd>←</kbd> Prev
+        </button>
+        <button id="next-btn" class="btn" type="button" aria-keyshortcuts="ArrowRight PageDown">
+          Next <kbd>→</kbd>
+        </button>
+        <button id="qa-btn" class="btn" type="button" aria-pressed="false" aria-keyshortcuts="Q">
+          <kbd>Q</kbd> Q&amp;A
+        </button>
+        <button id="stop-btn" class="btn" type="button" aria-keyshortcuts="Escape">
+          <kbd>Esc</kbd> Stop
+        </button>
+      </div>
+
+      <div id="lang-group" class="group" role="group" aria-label="Question language">
+        <button class="btn lang-btn" type="button" data-lang="en" aria-pressed="true" aria-keyshortcuts="1">
+          <kbd>1</kbd> English
+        </button>
+        <button class="btn lang-btn" type="button" data-lang="ja" lang="ja" aria-pressed="false" aria-keyshortcuts="2">
+          <kbd>2</kbd> 日本語
+        </button>
+        <button class="btn lang-btn" type="button" data-lang="zh" lang="zh-Hant" aria-pressed="false" aria-keyshortcuts="3">
+          <kbd>3</kbd> 繁體中文
+        </button>
+      </div>
+
+      <!-- Push-to-talk: hold to listen, release to send. Disabled until
+           Start. The two labels swap on body[data-state="listening"]. -->
+      <button id="ptt-btn" class="ptt" type="button" aria-keyshortcuts="Space" disabled>
+        <span class="ptt-dot" aria-hidden="true"></span>
+        <span class="ptt-idle">Hold <kbd>Space</kbd> to ask</span>
+        <span class="ptt-live">Listening. Release to send</span>
+      </button>
+
+      <!-- Typed fallback for a blocked microphone or a noisy room. -->
+      <form id="ask-form" class="ask-form">
+        <input
+          id="ask-input"
+          class="ask-input"
+          type="text"
+          autocomplete="off"
+          maxlength="300"
+          placeholder="or type a question"
+          aria-label="Type a question"
+          disabled
+        />
+        <button id="ask-send" class="btn" type="submit" disabled>Ask</button>
+      </form>
+    </footer>
+
+    <!-- One fixed, non-technical sentence at a time; app.js hides it again
+         after a few seconds. Never an error message or a stack trace. -->
+    <p id="toast" class="toast" role="alert" hidden></p>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

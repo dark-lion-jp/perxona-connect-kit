@@ -1,0 +1,55 @@
+{
+  "title": "Pitchmate: the AI that presents your product",
+  "slides": [
+    {
+      "id": "hook",
+      "headline": "Your product deserves a great pitch.",
+      "body": "Today, that depends on who is at the booth.",
+      "script": "Hi everyone, I'm Hana. Think about your last trade show. The product was great, but the pitch depended on who was at the booth that hour. And in Japan, few people get the chance to practice presenting.",
+      "emotion": "joy"
+    },
+    {
+      "id": "meet",
+      "headline": "Meet Pitchmate.",
+      "body": "Load your product information. I present it, then answer every question.",
+      "script": "That's why I exist. I'm Pitchmate, an interactive product introduction AI. Load me with your product information, and I present it the same way, every time, then answer the questions. And right now, the product I'm introducing is me.",
+      "emotion": "excitement"
+    },
+    {
+      "id": "how",
+      "headline": "Load. Present. Answer.",
+      "body": "Product facts in. A spoken pitch out. Questions answered in the asker's language.",
+      "script": "Here's how it works. First, your team loads me with product information: specs, pricing, expected questions. Second, I give the product pitch, out loud. Third, I take questions by voice, and answer in the language I was asked in: Japanese, English, or Traditional Chinese.",
+      "emotion": "joy"
+    },
+    {
+      "id": "ask",
+      "headline": "Ask me anything.",
+      "body": "Japanese, English or Traditional Chinese. Live, right now.",
+      "script": "But don't take my word for it. Ask me anything, in any of those three languages. Who's first?",
+      "emotion": "curiosity"
+    },
+    {
+      "id": "business",
+      "headline": "Onboarding fee. Monthly subscription.",
+      "body": "Trade show booths. Product launches. Showrooms.",
+      "script": "The business is simple: an onboarding fee, where we help turn your product information into my knowledge, then a monthly subscription. We start where products are introduced all day long: trade show booths, product launches, and showrooms.",
+      "emotion": "joy"
+    },
+    {
+      "id": "flywheel",
+      "headline": "Every question is product insight.",
+      "body": "What buyers ask becomes data. What I can't answer becomes my next update.",
+      "script": "And every conversation becomes data. I log every question, including the ones I couldn't answer. Look at the panel on the right: your questions are already there. That's what buyers really want to know, and it tells the team what to teach me next.",
+      "emotion": "realization"
+    },
+    {
+      "id": "close",
+      "headline": "Every visitor gets your best pitch.",
+      "body": "Pitchmate. Built today on Perxona Connect Kit and Claude.",
+      "script": "I was built today, at this hackathon, on the Perxona Connect Kit and Claude, and I run in one browser tab. I never get tired, I'm never double-booked, and I just introduced a product myself. I'm Hana, your Pitchmate. Thank you!",
+      "emotion": "gratitude",
+      "motion": "01M27ER02853YTCPBJ5M2HNBM6"
+    }
+  ]
+}
