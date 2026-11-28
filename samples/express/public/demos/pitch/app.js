@@ -21,9 +21,9 @@ const $ = (s) => document.querySelector(s);
 const body = document.body;
 
 // One multilingual voice (en, ja, zh in the catalog), so no re-initialize per
-// language. deck.json's closing motion is in this avatar's motion catalog.
+// language. This avatar has no catalog motions, so deck.json names none.
 const TARGET = {
-  avatarId: "01M60G62MRYYK6S1P60FXPEPY3", // cc076a02_female_polo
+  avatarId: "01KD2C2QKHN8XZA7Y9S8J2ZNHJ", // cc050_female_tsubasa
   sceneId: "01KQEJARWBCZ781TSPWB7KVZP8",
   voiceId: "0000000000QKV4DGV4Z155GNVZ", // "Female - warm and cheerful"
 };

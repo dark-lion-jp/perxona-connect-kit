@@ -110,7 +110,7 @@ Boot (same order as Embed): `GET /api/config` → refuse `mock` → fetch `deck.
 
 ```js
 const TARGET = {
-  avatarId: "01M60G62MRYYK6S1P60FXPEPY3", // cc076a02_female_polo
+  avatarId: "01KD2C2QKHN8XZA7Y9S8J2ZNHJ", // cc050_female_tsubasa
   sceneId: "01KQEJARWBCZ781TSPWB7KVZP8",
   voiceId: "0000000000QKV4DGV4Z155GNVZ", // "Female - warm and cheerful": en, ja, zh
 };
@@ -123,10 +123,11 @@ const TARGET = {
   only, and `ConnectPresentationRequest` in `docs/openapi.yaml` has no language field. The
   voice reads the script it is given. That is why `knowledge.md` spells the names in kana
   for Japanese: Latin words inside a Japanese sentence are the likeliest mispronunciation.
-- The avatar is pinned, not `cfg.fixedTarget`, because the motion ID in `deck.json` must be in
-  that avatar's motion catalog (`GET /api/avatars/01M60G62MRYYK6S1P60FXPEPY3/motions` lists
-  `01M27ER02853YTCPBJ5M2HNBM6`). The interview demo's avatar `cc007_female_hr` is not in
-  every account's catalog.
+- The avatar is pinned, not `cfg.fixedTarget`, so the stage always shows the same character.
+  `cc050_female_tsubasa` has an empty motion catalog
+  (`GET /api/avatars/01KD2C2QKHN8XZA7Y9S8J2ZNHJ/motions` returns none), so `deck.json`
+  names no motion; she still moves while talking. The interview demo's avatar
+  `cc007_female_hr` is not in every account's catalog.
 - If rehearsal shows poor Japanese or Chinese from this voice, fall back to the interview
   demo's per-language voices and re-initialize on language select (keys 1/2/3), so the
   switch runs while the question is being asked.
@@ -290,11 +291,9 @@ Fixed retry lines (from `demos/interview`):
   disappointment, annoyance, embarrassment, curiosity, surprise, realization, confusion.
   Intensities: low, neutral, high.
 - **Motions** have no enum in the types; they are catalog entries per avatar
-  (`GET /api/avatars/:id/motions`). The two IDs from `demos/interview/app.js` are both in the
-  pinned avatar's motion catalog:
-  `01M27ER02853YTCPBJ5M2HNBM6` (gratitude.appreciation, used on the closing slide) and
-  `01M27F0DWP5KFS9GC9F3RXV331` (celebration.achievement, unused). Check any other ID against
-  that route before adding it to `deck.json`.
+  (`GET /api/avatars/:id/motions`). The pinned avatar has none, so no slide sets `motion`.
+  With another avatar, check an ID against that route before adding it to `deck.json`;
+  `playMotion()` with an unknown ID only logs to the console.
 
 ## 9. Three-minute run sheet
 
@@ -312,7 +311,7 @@ turns amber at 2:30 and red at 3:00.
 | 1:26 | **1**, hold **Space**, ask in English, release | Hana admits she does not know and says it is logged. Asked 2, Unanswered 1, amber entry |
 | 1:43 | **→** | Slide 5 (business) |
 | 2:00 | **→** | Slide 6 (insight). Hana says "look at the panel on the right"; point at it |
-| 2:18 | **→** | Slide 7 (close). Thank you, then the bow motion |
+| 2:18 | **→** | Slide 7 (close). Thank you |
 | 2:40 | hands off | About 20 s of slack |
 
 If the timer passes 2:05 before slide 5 has started, press → twice to skip it.
