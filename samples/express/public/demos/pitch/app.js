@@ -465,6 +465,8 @@ function startListening() {
       $("#ask-input").focus();
     } else if (ev.error === "network") {
       toast("Speech recognition is offline. Type the question instead.");
+    } else if (ev.error === "audio-capture") {
+      toast("No microphone was found. Type the question instead.");
     }
     if (ev.error !== "no-speech" && ev.error !== "aborted") console.error(`Pitchmate: speech recognition ${ev.error}`);
   };
@@ -558,7 +560,10 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === " ") e.preventDefault(); // no scroll, no click on a focused button
+  if (e.key === " ") {
+    e.preventDefault(); // no scroll, no click on a focused button
+    clearTimeout(releaseTimer); // an auto-repeat keydown: the key is still held
+  }
   if (e.repeat) return;
   switch (e.key) {
     case "Enter":
@@ -592,10 +597,15 @@ document.addEventListener("keydown", (e) => {
       break;
   }
 });
+// Chrome on Linux with an IME (IBus) sends keyup + keydown for every auto-repeat
+// of a held key, so a keyup only counts as a release if no keydown follows.
+const RELEASE_GRACE_MS = 200;
+let releaseTimer = 0;
 document.addEventListener("keyup", (e) => {
   if (e.key === " " && document.activeElement !== $("#ask-input")) {
     e.preventDefault();
-    stopListening();
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(() => stopListening(), RELEASE_GRACE_MS);
   }
 });
 
