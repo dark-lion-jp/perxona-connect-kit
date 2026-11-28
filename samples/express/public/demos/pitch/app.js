@@ -464,7 +464,7 @@ function startListening() {
       toast("The microphone is blocked. Type the question instead.");
       $("#ask-input").focus();
     } else if (ev.error === "network") {
-      toast("Speech recognition is offline. Type the question instead.");
+      toast("Speech recognition is unavailable in this browser (Brave has none). Use Google Chrome, or type the question.");
     } else if (ev.error === "audio-capture") {
       toast("No microphone was found. Type the question instead.");
     }
